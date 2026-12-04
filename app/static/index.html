@@ -3,57 +3,74 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Contrôle qualité financière</title>
+    <title>FinQuality · Contrôle des factures</title>
     <link rel="stylesheet" href="style.css">
   </head>
 
   <body>
-    <header class="top">
-      <div>
-        <h1>Contrôle qualité des factures</h1>
-        <p class="sub">Règles déterministes et explicables — aucune décision n’est confiée à un modèle de langage.</p>
+    <div class="shell">
+      <aside class="side">
+        <div class="brand"><span class="logo">FQ</span><div><b>FinQuality</b><small>Data Quality Engine</small></div></div>
+        <nav aria-label="Navigation">
+          <a href="#sec-kpi" class="on">Tableau de bord</a>
+          <a href="#sec-charts">Analyse des règles</a>
+          <a href="#sec-table">Constats détaillés</a>
+          <a href="#sec-input">Lot de factures</a>
+        </nav>
+        <button id="theme" class="btn ghost" type="button" aria-pressed="false">Mode sombre</button>
+      </aside>
+    
+      <div class="main">
+        <header class="hero">
+          <div><h1>Contrôle qualité des factures</h1>
+          <p>Règles déterministes et explicables · aucune décision confiée à un modèle de langage</p></div>
+          <div class="actions">
+            <button id="load" class="btn ghost" type="button">Charger le jeu d’essai</button>
+            <button id="run" class="btn primary" type="button" disabled>Exécuter les contrôles</button>
+          </div>
+        </header>
+    
+        <main>
+          <section id="sec-kpi" class="kpis" aria-label="Synthèse">
+            <button class="kpi ok" data-cls="pass" type="button"><span class="n" id="k-pass">–</span><span class="l">Contrôles passés</span><span class="s" id="s-pass">&nbsp;</span></button>
+            <button class="kpi crit" data-cls="crit" type="button"><span class="n" id="k-crit">–</span><span class="l">Alertes critiques</span><span class="s">Anomalies à traiter</span></button>
+            <button class="kpi warn" data-cls="warn" type="button"><span class="n" id="k-warn">–</span><span class="l">Avertissements</span><span class="s">À revoir</span></button>
+            <button class="kpi nc" data-cls="nc" type="button"><span class="n" id="k-nc">–</span><span class="l">Non contrôlés</span><span class="s">Données manquantes</span></button>
+          </section>
+    
+          <section id="sec-charts" class="grid">
+            <article class="panel"><h2>Score de conformité</h2>
+              <div class="donutbox"><div id="donut" class="donut" role="img" aria-label="Répartition des constats"></div>
+              <ul id="legend" class="legend"></ul></div></article>
+            <article class="panel wide"><h2>Constats par règle <small>cliquer pour filtrer</small></h2><div id="rules" class="rules"><p class="hint">Lancez les contrôles pour voir l’analyse.</p></div></article>
+            <article class="panel"><h2>Factures à surveiller <small>cliquer pour filtrer</small></h2><div id="risk" class="risk"><p class="hint">Aucune donnée.</p></div></article>
+          </section>
+    
+          <section id="sec-table" class="panel">
+            <div class="bar">
+              <h2>Constats <span id="count" class="pill">0</span></h2>
+              <input id="q" type="search" placeholder="Rechercher une facture, une règle…" aria-label="Rechercher">
+            </div>
+            <div id="chipbar" class="chips" role="group" aria-label="Filtrer par statut">
+              <button data-cls="all" class="chip on" type="button">Tous</button><button data-cls="pass" class="chip" type="button">Conformes</button>
+              <button data-cls="crit" class="chip" type="button">Critiques</button><button data-cls="warn" class="chip" type="button">Avertissements</button>
+              <button data-cls="nc" class="chip" type="button">Non contrôlés</button><span id="chips"></span>
+            </div>
+            <div class="scroll"><table>
+              <thead><tr><th>Facture</th><th>ERP</th><th>Règle</th><th>Statut</th><th>Attendu</th><th>Observé</th><th>Explication</th><th>Décision</th></tr></thead>
+              <tbody id="rows"><tr><td colspan="8" class="empty">Chargez un lot puis lancez les contrôles.</td></tr></tbody>
+            </table></div>
+            <p class="note">Décisions conservées dans la page uniquement (démonstration). En production : journal d’audit côté serveur.</p>
+          </section>
+    
+          <details id="sec-input" class="panel"><summary>Lot de factures (JSON)</summary>
+            <textarea id="json" spellcheck="false" aria-label="Lot de factures au format JSON" placeholder='{"invoices": [ ... ]}'></textarea>
+            <p id="msg" role="status" class="msg"></p>
+          </details>
+        </main>
       </div>
-      <div class="actions">
-        <button id="load" class="btn ghost" type="button">Charger le jeu d’essai</button>
-        <button id="run" class="btn primary" type="button" disabled>Exécuter les contrôles</button>
-      </div>
-    </header>
-  
-    <main>
-      <section class="input" aria-labelledby="in-title">
-        <h2 id="in-title">Lot de factures (JSON)</h2>
-        <textarea id="json" spellcheck="false" aria-label="Lot de factures au format JSON" placeholder='{"invoices": [ ... ]}'></textarea>
-        <p id="msg" role="status" class="msg"></p>
-      </section>
-  
-      <section class="cards" aria-label="Synthèse">
-        <article class="card ok"><span class="n" id="k-pass">–</span><span class="l">Contrôles passés</span></article>
-        <article class="card crit"><span class="n" id="k-crit">–</span><span class="l">Alertes critiques</span></article>
-        <article class="card warn"><span class="n" id="k-warn">–</span><span class="l">Avertissements</span></article>
-        <article class="card nc"><span class="n" id="k-nc">–</span><span class="l">Non contrôlés</span></article>
-      </section>
-  
-      <section class="results" aria-labelledby="res-title">
-        <div class="bar">
-          <h2 id="res-title">Constats</h2>
-          <label>Statut
-            <select id="filter">
-              <option value="">Tous</option><option value="ANOMALY">Anomalies</option>
-              <option value="REVIEW">À revoir</option><option value="NOT_CHECKED">Non contrôlés</option>
-              <option value="PASS">Conformes</option>
-            </select>
-          </label>
-        </div>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>Facture</th><th>ERP</th><th>Règle</th><th>Statut</th><th>Attendu</th><th>Observé</th><th>Explication</th><th>Décision</th></tr></thead>
-            <tbody id="rows"><tr><td colspan="8" class="empty">Chargez un lot puis lancez les contrôles.</td></tr></tbody>
-          </table>
-        </div>
-        <p class="note">Les décisions sont conservées dans la page uniquement (démonstration). En production : journal d’audit côté serveur.</p>
-      </section>
-    </main>
+    </div>
     <script src="app.js"></script>
   </body>
-  
+
 </html>
