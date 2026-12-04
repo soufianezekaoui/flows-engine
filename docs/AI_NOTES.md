@@ -78,10 +78,6 @@ L'assistant IA m'a notamment aidé dans les domaines suivants :
     `data/invoices.json` et de tests d'API (réponse 422, taille maximale
     des lots et présence des en-têtes de sécurité).
 
-5.  **Documentation technique** : aide à la rédaction de diagrammes UML
-    avec Mermaid, d'une note de sécurité et de conformité, de décisions
-    d'architecture (ADR) et d'un guide Git.
-
 Ces contributions constituent une aide à la réalisation. Le code et les
 décisions proposés ont été relus et vérifiés avant leur intégration.
 

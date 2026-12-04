@@ -1,6 +1,6 @@
 # Architecture et diagrammes UML
 
-Diagrammes en **Mermaid** : rendus nativement par GitHub, versionnés avec le code. Lucidchart : *Insérer → Diagramme sous forme de code → Mermaid* (ou draw.io : *Arrangement → Insérer → Avancé → Mermaid*) pour obtenir une version éditable.
+Diagrammes en **Mermaid** : rendus nativement par GitHub, versionnés avec le code. Lucidchart : *Insérer → Diagramme sous forme de code → Mermaid* pour obtenir une version éditable.
 
 ## 1. Contexte (C4 niveau 1)
 ```mermaid

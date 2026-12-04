@@ -58,65 +58,52 @@ Une fois le serveur démarré :
 
 ## API
 
-  --------------------------------------------------------------------------
-  Méthode                 Route                   Rôle
-  ----------------------- ----------------------- --------------------------
-  `GET`                   `/health`               Vérifier l'état du service
+| Méthode | Endpoint | Description | Limite |
+|:---:|---|---|---|
+| `GET` | `/health` | Vérifier l'état du service | — |
+| `POST` | `/analyze` | Analyser un lot de factures | 5 000 factures maximum |
+| `GET` | `/demo/invoices` | Récupérer le jeu de données fictif | — |
+| `GET` | `/ui/` | Accéder au tableau de bord web | — |
 
-  `POST`                  `/analyze`              Analyser un lot de
-                                                  factures
-                                                  (`{"invoices": [...]}`),
-                                                  limité à 5 000 factures
+### Contrat de réponse
 
-  `GET`                   `/demo/invoices`        Récupérer le jeu de
-                                                  données fictif de
-                                                  démonstration
+L'endpoint `/analyze` renvoie le format suivant :
 
-  `GET`                   `/ui/`                  Accéder au tableau de bord
-  --------------------------------------------------------------------------
-
-### Format de réponse
-
-L'endpoint `/analyze` renvoie la structure suivante :
-
-``` json
+\```json
 {
   "analyzed_count": 0,
   "findings": []
 }
-```
+\```
 
-Le contrat de réponse est conservé afin de préserver la compatibilité
-avec les tests existants.
+Chaque élément `Finding` contient :
 
-Chaque élément `Finding` contient les champs suivants :
+| Champ | Description |
+|---|---|
+| `invoice_id` | Identifiant de la facture |
+| `erp` | Système ERP source |
+| `legal_entity` | Entité juridique |
+| `supplier_id` | Identifiant du fournisseur |
+| `rule_id` | Identifiant de la règle appliquée |
+| `rule_version` | Version de la règle |
+| `status` | Résultat du contrôle |
+| `severity` | Niveau de gravité |
+| `expected` | Valeur attendue |
+| `observed` | Valeur observée |
+| `message` | Explication du constat |
+| `related_erps` | ERP associés au constat |
 
-`invoice_id`, `erp`, `legal_entity`, `supplier_id`, `rule_id`,
-`rule_version`, `status`, `severity`, `expected`, `observed`, `message`,
-`related_erps`.
+## Règles de contrôle — v1.0.0
 
-## Règles de contrôle --- v1.0.0
-
-  -----------------------------------------------------------------------------------------------------
-  `rule_id`               Contrôle                                              Statuts possibles
-  ----------------------- ----------------------------------------------------- -----------------------
-  `DUP_INTER_ERP` /       Détection des doublons à partir de la clé             `ANOMALY` / `PASS`
-  `DUP_INTRA_ERP` /       `(invoice_id normalisé, legal_entity, supplier_id)`   
-  `DUP_CHECK`                                                                   
-
-  `VAT_AMOUNT`            Vérification de                                       `PASS` / `ANOMALY` /
-                          `vat_amount = amount_ht × vat_rate / 100`             `NOT_CHECKED`
-
-  `TTC_AMOUNT`            Vérification de `ttc = amount_ht + vat_amount`        `PASS` / `ANOMALY` /
-                                                                                `NOT_CHECKED`
-
-  `CURRENCY_MATCH`        Vérification de `currency == contract_currency`, sans `PASS` / `ANOMALY` /
-                          valeur par défaut                                     `NOT_CHECKED`
-
-  `DOC_TYPE_SIGN`         Vérification du signe de `amount_ht` selon le type    `PASS` / `ANOMALY` /
-                          `INVOICE` / `CREDIT_NOTE`                             `REVIEW` /
-                                                                                `NOT_CHECKED`
-  -----------------------------------------------------------------------------------------------------
+| Identifiant | Contrôle | Logique métier | Statuts possibles |
+|---|---|---|---|
+| `DUP_INTER_ERP` | Doublon inter-ERP | Détecter une même facture présente dans plusieurs ERP à partir de la clé `(invoice_id, legal_entity, supplier_id)` | `ANOMALY` / `PASS` |
+| `DUP_INTRA_ERP` | Doublon intra-ERP | Détecter une facture répétée au sein d'un même ERP | `ANOMALY` / `PASS` |
+| `DUP_CHECK` | Contrôle des doublons | Identifier les situations nécessitant une vérification des doublons | `ANOMALY` / `PASS` |
+| `VAT_AMOUNT` | Cohérence du montant TVA | Vérifier `vat_amount = amount_ht × vat_rate / 100` | `PASS` / `ANOMALY` / `NOT_CHECKED` |
+| `TTC_AMOUNT` | Cohérence du montant TTC | Vérifier `ttc = amount_ht + vat_amount` | `PASS` / `ANOMALY` / `NOT_CHECKED` |
+| `CURRENCY_MATCH` | Cohérence des devises | Vérifier `currency == contract_currency`, sans valeur par défaut | `PASS` / `ANOMALY` / `NOT_CHECKED` |
+| `DOC_TYPE_SIGN` | Cohérence du type de document | Vérifier le signe de `amount_ht` selon `INVOICE` / `CREDIT_NOTE` | `PASS` / `ANOMALY` / `REVIEW` / `NOT_CHECKED` |
 
 ## Hypothèses et choix de conception
 
