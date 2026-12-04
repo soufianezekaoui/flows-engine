@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contrôle qualité financière</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+
+  <body>
+    <header class="top">
+      <div>
+        <h1>Contrôle qualité des factures</h1>
+        <p class="sub">Règles déterministes et explicables — aucune décision n’est confiée à un modèle de langage.</p>
+      </div>
+      <div class="actions">
+        <button id="load" class="btn ghost" type="button">Charger le jeu d’essai</button>
+        <button id="run" class="btn primary" type="button" disabled>Exécuter les contrôles</button>
+      </div>
+    </header>
+  
+    <main>
+      <section class="input" aria-labelledby="in-title">
+        <h2 id="in-title">Lot de factures (JSON)</h2>
+        <textarea id="json" spellcheck="false" aria-label="Lot de factures au format JSON" placeholder='{"invoices": [ ... ]}'></textarea>
+        <p id="msg" role="status" class="msg"></p>
+      </section>
+  
+      <section class="cards" aria-label="Synthèse">
+        <article class="card ok"><span class="n" id="k-pass">–</span><span class="l">Contrôles passés</span></article>
+        <article class="card crit"><span class="n" id="k-crit">–</span><span class="l">Alertes critiques</span></article>
+        <article class="card warn"><span class="n" id="k-warn">–</span><span class="l">Avertissements</span></article>
+        <article class="card nc"><span class="n" id="k-nc">–</span><span class="l">Non contrôlés</span></article>
+      </section>
+  
+      <section class="results" aria-labelledby="res-title">
+        <div class="bar">
+          <h2 id="res-title">Constats</h2>
+          <label>Statut
+            <select id="filter">
+              <option value="">Tous</option><option value="ANOMALY">Anomalies</option>
+              <option value="REVIEW">À revoir</option><option value="NOT_CHECKED">Non contrôlés</option>
+              <option value="PASS">Conformes</option>
+            </select>
+          </label>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Facture</th><th>ERP</th><th>Règle</th><th>Statut</th><th>Attendu</th><th>Observé</th><th>Explication</th><th>Décision</th></tr></thead>
+            <tbody id="rows"><tr><td colspan="8" class="empty">Chargez un lot puis lancez les contrôles.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="note">Les décisions sont conservées dans la page uniquement (démonstration). En production : journal d’audit côté serveur.</p>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+  
+</html>
